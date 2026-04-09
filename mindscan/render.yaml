@@ -1,0 +1,26 @@
+services:
+  # Flask Backend API
+  - type: web
+    name: mindscan-api
+    env: python
+    buildCommand: |
+      pip install -r requirements.txt
+      python model/train.py
+    startCommand: python app/backend.py
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: FLASK_ENV
+        value: production
+      - key: PORT
+        value: 5000
+
+  # Streamlit Frontend
+  - type: web
+    name: mindscan-app
+    env: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: streamlit run app/streamlit_app.py --server.port $PORT --server.address 0.0.0.0
+    envVars:
+      - key: PORT
+        value: 8501
